@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Safety &amp; Risk Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <button class="icon-btn" aria-label="Menu">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <div class="brand">
+      <span class="eyebrow">SAFETY &amp; RISK CENTER</span>
+      <h1>Dashboard</h1>
+    </div>
+    <button class="icon-btn bell" aria-label="Notifications">
+      <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+      <span class="badge" id="bellBadge">3</span>
+    </button>
+  </div>
+  <label class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+    <input id="search" type="search" placeholder="Search observations and sites" autocomplete="off">
+  </label>
+</header>
+
+<main>
+  <section class="greet">
+    <p class="date" id="today"></p>
+    <h2>Good morning. <b id="greetCount">0</b> items need follow-up today</h2>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><span class="eyebrow">ACTION QUEUE</span><h3>Priority follow-up</h3></div>
+      <span class="count-pill" id="prioCount"></span>
+    </div>
+    <ul class="prio" id="prio"></ul>
+  </section>
+
+  <section class="card pulse">
+    <div class="card-head">
+      <div><span class="eyebrow">OVERALL SCORE</span><h3>Safety pulse</h3></div>
+    </div>
+    <div class="pulse-body">
+      <div class="gauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="g-track" cx="60" cy="60" r="52"/>
+          <circle class="g-val" id="gVal" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="g-text"><strong id="gScore">0</strong><small>out of 100</small></div>
+      </div>
+      <div class="pulse-side">
+        <p class="g-label" id="gLabel"></p>
+        <p class="g-note">Composite of observation closure, permits and measurements</p>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <section class="card" id="obsCard">
+    <div class="card-head">
+      <div><span class="eyebrow">REGISTER</span><h3>Observation log</h3></div>
+    </div>
+    <div class="filters" id="filters" role="tablist"></div>
+    <ul class="obs" id="obs"></ul>
+    <p class="empty" id="empty" hidden>No matching results</p>
+  </section>
+
+  <p class="foot">Sample data only. Changes are saved on this device.</p>
+</main>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div><span class="eyebrow" id="dId"></span><h3 id="dTitle"></h3></div>
+      <button class="icon-btn sm" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <dl class="fields" id="dFields"></dl>
+    <div class="status-set">
+      <span class="eyebrow">STATUS</span>
+      <p class="lbl">Change status</p>
+      <div class="seg" id="dSeg"></div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
