@@ -88,7 +88,7 @@ function renderObs(){
   var q=QUERY.trim();
   var rows=DATA.filter(function(o){return (FILTER==='all'||o.status===FILTER)&&(!q||(o.title+o.loc+o.type+o.id).indexOf(q)>-1)});
   $('obs').innerHTML=rows.map(function(o){var s=stOf(o);
-   return '<li><button data-id="'+o.id+'"><span class="sev '+o.sev+'"></span><span class="m"><b>'+esc(o.title)+'</b><span>'+esc(o.loc)+'</span></span><span class="r"><span class="chip '+s.c+'">'+s.t+'</span><span style="font-size:11px;color:var(--mut)">'+o.id+'</span></span></button></li>'}).join('');
+   return '<li><button data-id="'+o.id+'"><span class="sev s-'+o.sev+'"></span><span class="m"><b>'+esc(o.title)+'</b><span>'+esc(o.loc)+'</span></span><span class="r"><span class="chip '+s.c+'">'+s.t+'</span><span style="font-size:11px;color:var(--mut)">'+o.id+'</span></span></button></li>'}).join('');
   $('empty').hidden=rows.length>0;
 }
 function renderAll(){renderStats();renderPrio();renderPulse();renderFilters();renderObs()}
