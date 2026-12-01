@@ -120,6 +120,9 @@ function renderPulse(){
   ];
   var score=Math.round(items.reduce(function(a,b){return a+b.v},0)/items.length);
   var label=score>=85?'Good control':score>=70?'Fair, keep watching':'Needs intervention';
+  var hiOpen=act.filter(function(o){return o.sev==='h'}).length;
+  var mood=(score<55||hiOpen>=5)?{e:'\uD83D\uDE28',t:'Danger: scared',k:'bad'}:(score>=80&&hiOpen<=2)?{e:'\uD83D\uDE0A',t:'Calm and safe',k:'ok'}:{e:'\uD83D\uDE1F',t:'Worried: keep watching',k:'mid'};
+  var m=$('mood');m.textContent=mood.e;m.className='mood '+mood.k;m.setAttribute('aria-label',mood.t+', '+hiOpen+' high-risk open');
   $('gScore').textContent=ar(score);$('gLabel').textContent=label;
   var C=2*Math.PI*52;
   $('gVal').style.strokeDashoffset=C*(1-score/100);
