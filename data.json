@@ -1,0 +1,115 @@
+{
+ "version": 2,
+ "observations": [
+  {
+   "id": "OBS-1042",
+   "title": "Scaffold without side guardrails",
+   "loc": "Tenth of Ramadan plant, Building B",
+   "type": "Work at height",
+   "sev": "h",
+   "status": "open",
+   "owner": "Eng. Ahmed Fathy",
+   "note": "Third-floor scaffold has no side guardrails or toe board. Work above it has been stopped for now.",
+   "due": "2026-11-28"
+  },
+  {
+   "id": "OBS-1038",
+   "title": "Expired fire extinguisher",
+   "loc": "New Cairo warehouse",
+   "type": "Fire protection",
+   "sev": "m",
+   "status": "open",
+   "owner": "Mona Saeed",
+   "note": "6 kg dry powder unit is past its inspection date. Replace and update the register.",
+   "due": "2026-12-01"
+  },
+  {
+   "id": "OBS-1035",
+   "title": "Oil leak under pump 3",
+   "loc": "Alexandria station, pump room",
+   "type": "Spill and environment",
+   "sev": "h",
+   "status": "prog",
+   "owner": "Eng. Karim Adel",
+   "note": "Minor leak at the flange. Containment tray in place, gasket replacement under way.",
+   "due": "2026-12-03"
+  },
+  {
+   "id": "OBS-1031",
+   "title": "Contractor working without a harness",
+   "loc": "Mansoura expansion site",
+   "type": "PPE",
+   "sev": "h",
+   "status": "open",
+   "owner": "Eng. Hany Ramadan",
+   "note": "Subcontractor worker seen at height without a harness. Warned on site and a violation was logged.",
+   "due": "2026-12-02"
+  },
+  {
+   "id": "OBS-1027",
+   "title": "Emergency exit blocked by pallets",
+   "loc": "6th of October depot",
+   "type": "Evacuation and emergency",
+   "sev": "m",
+   "status": "prog",
+   "owner": "Sara Hussein",
+   "note": "Some pallets moved. The storage area layout still needs to be redone.",
+   "due": "2026-12-05"
+  },
+  {
+   "id": "OBS-1022",
+   "title": "Hot work permit without fire watch",
+   "loc": "Welding workshop, Suez",
+   "type": "Permit to work",
+   "sev": "h",
+   "status": "open",
+   "owner": "Eng. Tarek Mansour",
+   "note": "Permit is active but no fire watcher was assigned. Complete the permit details before work resumes.",
+   "due": "2026-12-06"
+  },
+  {
+   "id": "OBS-1019",
+   "title": "Electrical panel missing protective cover",
+   "loc": "Tenth of Ramadan plant, Building A",
+   "type": "Electrical safety",
+   "sev": "m",
+   "status": "done",
+   "owner": "Eng. Ahmed Fathy",
+   "note": "Cover installed and final inspection completed.",
+   "due": "2026-11-25"
+  },
+  {
+   "id": "OBS-1015",
+   "title": "Missing signage in chemicals area",
+   "loc": "New Cairo warehouse",
+   "type": "Hazardous materials",
+   "sev": "l",
+   "status": "prog",
+   "owner": "Mona Saeed",
+   "note": "New signs ordered from the supplier, waiting for delivery.",
+   "due": "2026-12-08"
+  },
+  {
+   "id": "OBS-1011",
+   "title": "Noise above permitted limit",
+   "loc": "Packing line, Borg El Arab",
+   "type": "Environmental measurement",
+   "sev": "m",
+   "status": "open",
+   "owner": "Eng. Karim Adel",
+   "note": "91 dB measured at point 4. Review insulation or reduce exposure time.",
+   "due": "2026-12-10"
+  },
+  {
+   "id": "OBS-1006",
+   "title": "First aid cabinet understocked",
+   "loc": "Head office, Tanta",
+   "type": "First aid",
+   "sev": "l",
+   "status": "done",
+   "owner": "Sara Hussein",
+   "note": "Restocked and contents checked.",
+   "due": "2026-11-21"
+  }
+ ]
+}

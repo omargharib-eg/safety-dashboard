@@ -20,6 +20,9 @@
       <span class="eyebrow">SAFETY &amp; RISK CENTER</span>
       <h1>Dashboard</h1>
     </div>
+    <button class="icon-btn add" id="addBtn" aria-label="Add observation">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
     <button class="icon-btn bell" aria-label="Notifications">
       <svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
       <span class="badge" id="bellBadge">3</span>
@@ -35,6 +38,11 @@
   <section class="greet">
     <p class="date" id="today"></p>
     <h2>Good morning. <b id="greetCount">0</b> items need follow-up today</h2>
+  </section>
+
+  <section class="notice">
+    <div class="notice-top"><b>Shared data</b><span class="sync" id="syncState">Loading...</span></div>
+    <p id="noticeText">Sample data, not real site records. Changes you make are saved on this device.</p>
   </section>
 
   <section class="stats" id="stats"></section>
@@ -61,7 +69,7 @@
       </div>
       <div class="pulse-side">
         <p class="g-label" id="gLabel"></p>
-        <p class="g-note">Composite of observation closure, permits and measurements</p>
+        <p class="g-note">Composite of closure, follow-up, high-risk and in-progress ratios</p>
       </div>
     </div>
     <div class="bars" id="bars"></div>
@@ -70,13 +78,14 @@
   <section class="card" id="obsCard">
     <div class="card-head">
       <div><span class="eyebrow">REGISTER</span><h3>Observation log</h3></div>
+      <button class="btn sm" id="addBtn2">Add</button>
     </div>
     <div class="filters" id="filters" role="tablist"></div>
     <ul class="obs" id="obs"></ul>
     <p class="empty" id="empty" hidden>No matching results</p>
   </section>
 
-  <p class="foot">Sample data only. Changes are saved on this device.</p>
+  <p class="foot">Sample data, not real site records.</p>
 </main>
 
 <div class="sheet-wrap" id="sheetWrap" hidden>
@@ -93,6 +102,57 @@
       <p class="lbl">Change status</p>
       <div class="seg" id="dSeg"></div>
     </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="dEdit">Edit</button>
+      <button class="btn danger" id="dDelete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="formWrap" hidden>
+  <div class="scrim" id="formScrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fHeading">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div><span class="eyebrow" id="fEyebrow">NEW OBSERVATION</span><h3 id="fHeading">Add observation</h3></div>
+      <button class="icon-btn sm" id="fClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <form class="form" id="fForm" novalidate>
+      <label class="fld">Title
+        <input id="fTitleIn" type="text" placeholder="e.g. Missing guardrail on mezzanine" autocomplete="off">
+      </label>
+      <label class="fld">Location
+        <input id="fLocIn" type="text" placeholder="e.g. New Cairo warehouse" autocomplete="off">
+      </label>
+      <div class="fld-row">
+        <label class="fld">Type
+          <select id="fTypeIn"></select>
+        </label>
+        <label class="fld">Owner
+          <input id="fOwnerIn" type="text" placeholder="Who follows up" autocomplete="off">
+        </label>
+      </div>
+      <div class="fld">
+        <span class="fld-lbl">Severity</span>
+        <div class="seg" id="fSev"></div>
+      </div>
+      <div class="fld">
+        <span class="fld-lbl">Status</span>
+        <div class="seg" id="fStatus"></div>
+      </div>
+      <label class="fld">Due date
+        <input id="fDueIn" type="date">
+      </label>
+      <label class="fld">Description
+        <textarea id="fNoteIn" rows="3" placeholder="What was found, what was done"></textarea>
+      </label>
+      <p class="f-err" id="fErr"></p>
+      <div class="form-actions">
+        <button type="button" class="btn ghost" id="fCancel">Cancel</button>
+        <button type="submit" class="btn" id="fSave">Save observation</button>
+      </div>
+      <button type="button" class="btn danger wide" id="fDelete" hidden>Delete observation</button>
+    </form>
   </div>
 </div>
 <script src="app.js"></script>
