@@ -149,3 +149,14 @@ main{padding:16px 16px 40px;max-width:720px;margin:0 auto;display:grid;gap:16px}
 .f-err{color:var(--red);font-size:12.5px;font-weight:600}
 .obs li.fresh{background:var(--teal-l);border-radius:14px}
 .obs li.fresh button{background:transparent}
+
+.auth-card{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.auth-card[hidden]{display:none}
+.auth-box{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:28px 22px;box-shadow:0 8px 30px rgba(15,118,110,.12);text-align:left}
+.auth-box h1{font-size:24px;margin:8px 0 10px}
+.auth-box p{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 20px}
+.auth-box .btn{width:100%}
+.auth-box .f-err{margin:12px 0 0}
+.who-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 0;font-size:12px;color:var(--mut)}
+.link-btn{background:none;border:0;color:#0f766e;font:inherit;font-weight:600;cursor:pointer;padding:4px 0}
+header[hidden],main[hidden]{display:none}

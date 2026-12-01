@@ -8,9 +8,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+<section class="auth-card" id="authCard" hidden>
+  <div class="auth-box">
+    <span class="eyebrow">SAFETY &amp; RISK CENTER</span>
+    <h1>Sign in to continue</h1>
+    <p>Sign in with the Google account you were given to see the shared register.</p>
+    <button class="btn" id="signIn" type="button">Sign in with Google</button>
+    <p class="f-err" id="authErr"></p>
+  </div>
+</section>
 <header class="top">
   <div class="top-row">
     <button class="icon-btn" aria-label="Menu">
@@ -42,7 +51,8 @@
 
   <section class="notice">
     <div class="notice-top"><b>Shared data</b><span class="sync" id="syncState">Loading...</span></div>
-    <p id="noticeText">Sample data, not real site records. Changes you make are saved on this device.</p>
+    <p class="who-row"><span id="who"></span> <button type="button" class="link-btn" id="signOut">Sign out</button></p>
+    <p id="noticeText">Sample data, not real site records. Everyone signed in sees and edits the same register.</p>
   </section>
 
   <section class="stats" id="stats"></section>
@@ -155,6 +165,6 @@
     </form>
   </div>
 </div>
-<script src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

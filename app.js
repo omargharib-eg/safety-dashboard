@@ -1,9 +1,9 @@
-(function(){
-'use strict';
-/* Shared store: anonymous JSON bin (no account). Empty id = local sample file. */
-var STORE={id:'',key:''};
-var STORE_URL='https://json.extendsclass.com/bin/';
-var CACHE_KEY='sd-cache-v2';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+var FB={apiKey:'AIzaSyADfz_n0X6-EWFUY1i1e_cLaRJVTBUS3R0',authDomain:'safety-dashboard-d7c38.firebaseapp.com',projectId:'safety-dashboard-d7c38',storageBucket:'safety-dashboard-d7c38.firebasestorage.app',messagingSenderId:'549949817299',appId:'1:549949817299:web:c2a04d7ef6b4dc671eef26'};
+var fapp=initializeApp(FB),auth=getAuth(fapp),db=getFirestore(fapp),COL=collection(db,'observations');
+var UNSUB=null;
 var STATUSES=[{k:'open',t:'Open',c:'open'},{k:'prog',t:'In progress',c:'prog'},{k:'done',t:'Closed',c:'done'}];
 var SEVS=[{k:'h',t:'High'},{k:'m',t:'Medium'},{k:'l',t:'Low'}];
 var SEV={h:'High',m:'Medium',l:'Low'};
@@ -48,8 +48,6 @@ var IC={
 
 /* ---------- sync status ---------- */
 function setSync(t,cls){var el=$('syncState');if(!el)return;el.textContent=t;el.className='sync'+(cls?' '+cls:'')}
-function cached(){try{return JSON.parse(localStorage.getItem(CACHE_KEY)||'null')}catch(e){return null}}
-function setCache(list){try{localStorage.setItem(CACHE_KEY,JSON.stringify(list))}catch(e){}}
 
 /* ---------- load / save ---------- */
 function normalize(o){
@@ -60,51 +58,27 @@ function normalize(o){
     due:dueDate(o),owner:String(o.owner||''),note:String(o.note||'')
   };
 }
-function parseCsv(t){var rows=[],r=[],f='',q=false,i,c;for(i=0;i<t.length;i++){c=t[i];
-  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-  else if(c==='"')q=true;else if(c===','){r.push(f);f=''}
-  else if(c==='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!=='\r')f+=c}
-  if(f||r.length){r.push(f);rows.push(r)}return rows}
-function fromSheet(csv){var rows=parseCsv(csv);if(!rows.length)return [];
-  var h=rows.shift().map(function(x){return x.trim().toLowerCase()});
-  function col(n){return h.indexOf(n)}
-  return rows.filter(function(r){return r[col('id')]}).map(function(r){
-   function g(n){var i=col(n);return i<0?'':(r[i]||'').trim()}
-   var sv=g('severity').toLowerCase()[0]||'m',st=g('status').toLowerCase();
-   return {id:g('id'),title:g('title'),loc:g('location'),type:g('type'),
-    sev:(sv==='h'||sv==='l')?sv:'m',
-    status:/clos|done/.test(st)?'done':/prog/.test(st)?'prog':'open',
-    due:g('due date')||isoAdd(7),owner:g('owner'),note:g('description')}})}
-function load(){
-  if(SHEET){
-    return fetch('https://docs.google.com/spreadsheets/d/'+encodeURIComponent(SHEET)+'/gviz/tq?tqx=out:csv',{cache:'no-store'})
-      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
-      .then(function(txt){
-        var rows=fromSheet(txt),c=cached()||[],map={},seen={};
-        c.forEach(function(o){map[o.id]=o});
-        rows=rows.map(function(o){return map[o.id]||o});
-        rows.forEach(function(o){seen[o.id]=1});
-        c.forEach(function(o){if(!seen[o.id])rows.push(o)});
-        return rows});
-  }
-  if(STORE.id){
-    return fetch(STORE_URL+STORE.id+'?t='+Date.now(),{cache:'no-store'})
-      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-      .then(function(j){return Array.isArray(j)?j:((j&&j.observations)||[])});
-  }
-  var c=cached();
-  if(c&&c.length)return Promise.resolve(c);
-  return fetch('data.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
-    .then(function(j){return (j&&j.observations)||[]});
-}
-function save(){
-  setCache(DATA);
-  if(!STORE.id){setSync(SHEET?'Saved on this device (sheet is read-only)':'Saved on this device','ok');return Promise.resolve(true)}
+function saveRec(rec){
   setSync('Saving...','busy');
-  var body=JSON.stringify({version:2,updated:new Date().toISOString(),observations:DATA});
-  return fetch(STORE_URL+STORE.id,{method:'PUT',headers:{'Content-Type':'application/json','Security-key':STORE.key},body:body})
-    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);setSync('Saved for everyone','ok');return true})
-    .catch(function(){setSync('Not saved - check connection','err');return false});
+  return setDoc(doc(COL,rec.id),normalize(rec)).then(function(){setSync('Saved for everyone','ok');return true})
+    .catch(function(){setSync('Not saved - check connection or sign in again','err');return false});
+}
+function delRec(id){
+  setSync('Saving...','busy');
+  return deleteDoc(doc(COL,id)).then(function(){setSync('Saved for everyone','ok')})
+    .catch(function(){setSync('Not saved - check connection or sign in again','err')});
+}
+function sortData(){
+  function n(o){var m=/(\d+)$/.exec(o.id);return m?parseInt(m[1],10):0}
+  DATA.sort(function(a,b){return n(b)-n(a)});
+}
+function seedIfAsked(){
+  if(!/[?&]seed=1/.test(location.search))return;
+  fetch('data.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    var b=writeBatch(db);
+    ((j&&j.observations)||[]).forEach(function(o){var r=normalize(o);b.set(doc(COL,r.id),r)});
+    return b.commit();
+  }).then(function(){setSync('Sample records added','ok')}).catch(function(){setSync('Seed failed','err')});
 }
 
 /* ---------- render ---------- */
@@ -230,12 +204,12 @@ document.addEventListener('click',function(e){
   var del=e.target.closest('#dDelete');
   if(del&&cur){
     if(!confirm('Delete '+cur.id+' - '+cur.title+'?'))return;
-    var id=cur.id;DATA=DATA.filter(function(o){return o.id!==id});closeSheet();renderAll();save();return;
+    var id=cur.id;DATA=DATA.filter(function(o){return o.id!==id});closeSheet();renderAll();delRec(id);return;
   }
   var t=e.target.closest('[data-id]');if(t&&!$('sheetWrap').contains(t)){openSheet(t.dataset.id);return}
   var f=e.target.closest('[data-f]');if(f){FILTER=f.dataset.f;renderFilters();renderObs();return}
   var s=e.target.closest('[data-s]');if(s&&cur){cur.status=s.dataset.s;
-    paintSeg();renderAll();save();return}
+    paintSeg();renderAll();saveRec(cur);return}
   if(e.target.id==='scrim'||e.target.closest('#dClose'))closeSheet();
 });
 $('fForm').addEventListener('submit',function(e){
@@ -248,35 +222,42 @@ $('fForm').addEventListener('submit',function(e){
     due:$('fDueIn').value||isoAdd(7),owner:owner,note:$('fNoteIn').value.trim()};
   if(wasEdit){for(var i=0;i<DATA.length;i++){if(DATA[i].id===rec.id){DATA[i]=rec;break}}}
   else{DATA.unshift(rec);FILTER='all';QUERY='';$('search').value=''}
-  closeForm();renderAll();save();
+  closeForm();renderAll();saveRec(rec);
   flashRow(rec.id);
 });
 $('fDelete').addEventListener('click',function(){
   if(!editing)return;
   if(!confirm('Delete '+editing.id+' - '+editing.title+'?'))return;
-  var id=editing.id;DATA=DATA.filter(function(o){return o.id!==id});closeForm();renderAll();save();
+  var id=editing.id;DATA=DATA.filter(function(o){return o.id!==id});closeForm();renderAll();delRec(id);
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(cur)closeSheet();if(editing)closeForm()}});
 $('search').addEventListener('input',function(e){QUERY=e.target.value;renderObs()});
 $('today').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(TODAY);
 
 /* ---------- boot ---------- */
-var SHEET=(new URLSearchParams(location.search).get('sheet'))||'';
-function setNotice(){
-  var el=$('noticeText');if(!el)return;
-  if(STORE.id)el.textContent='Sample data, not real site records. Anyone with this link can add and edit the same register.';
-  else if(SHEET)el.textContent='Sample data, not real site records. Rows come from a shared sheet; changes you make are saved on this device.';
-  else el.textContent='Sample data, not real site records. Changes you make are saved on this device.';
+function showAuth(on){
+  $('authCard').hidden=!on;
+  document.querySelectorAll('.top,main').forEach(function(e){e.hidden=on});
 }
-setNotice();
-setSync(STORE.id?'Loading shared data...':'Loading...','busy');
-load().then(function(list){
-  DATA=list.map(normalize);
-  renderAll();
-  setSync(STORE.id?'Shared data loaded':(SHEET?'Sheet loaded':'Saved on this device'),'ok');
-}).catch(function(){
-  var c=cached();
-  if(c&&c.length){DATA=c.map(normalize);renderAll();setSync('Offline copy - not synced','err')}
-  else{renderAll();$('empty').hidden=false;$('empty').textContent='Could not load data';setSync('Could not load data','err')}
+$('signIn').addEventListener('click',function(){
+  $('authErr').textContent='';
+  signInWithPopup(auth,new GoogleAuthProvider()).catch(function(e){
+    $('authErr').textContent=(e&&e.code==='auth/popup-closed-by-user')?'Sign-in was cancelled.':'Could not sign in. Try again.';
+  });
 });
-})();
+$('signOut').addEventListener('click',function(){signOut(auth)});
+onAuthStateChanged(auth,function(u){
+  if(UNSUB){UNSUB();UNSUB=null}
+  if(!u){DATA=[];showAuth(true);return}
+  showAuth(false);
+  $('who').textContent=u.email||'';
+  setSync('Loading shared data...','busy');
+  UNSUB=onSnapshot(COL,function(snap){
+    DATA=snap.docs.map(function(d){return normalize(Object.assign({id:d.id},d.data()))});
+    sortData();renderAll();
+    setSync('Live, shared with everyone signed in','ok');
+    if(!DATA.length)seedIfAsked();
+  },function(){
+    DATA=[];renderAll();setSync('No access. Sign in with the account you were given.','err');
+  });
+});
